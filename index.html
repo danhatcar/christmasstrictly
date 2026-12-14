@@ -32,6 +32,8 @@ body{
 }
 .stage h1{font-family:var(--display);font-weight:400;font-size:clamp(2.4rem,9vw,4.5rem);line-height:1.05;max-width:14ch;color:var(--paper)}
 .ball{font-size:4.5rem;line-height:1;margin-bottom:-.5rem;filter:drop-shadow(0 0 1.2rem rgba(243,217,164,.55))}
+.lede{white-space:pre-line}
+.note p+p{margin-top:.9rem}
 .stage .lede{font-size:1.15rem;max-width:32ch;color:var(--blush);line-height:1.5}
 .ticket{
   position:relative;width:min(100%,30rem);background:var(--paper);color:var(--ink);
@@ -52,7 +54,7 @@ body{
   font-family:var(--display);font-size:3.2rem;line-height:1;color:var(--velvet);flex-direction:column;
 }
 .stub small{font-family:var(--body);font-size:.85rem;color:#7a6a5a;margin-top:.3rem}
-.note{max-width:30ch;color:var(--blush);line-height:1.5;font-size:1rem}
+.note{max-width:36ch;color:var(--blush);line-height:1.5;font-size:1rem}
 .sig{font-family:var(--display);font-size:1.5rem;color:var(--gold)}
 
 /* ---------- curtains (the reveal) ---------- */
@@ -73,7 +75,8 @@ body{
   gap:1.5rem;padding:1.5rem;text-align:center;transition:opacity .5s;
 }
 .open+.cue{opacity:0;pointer-events:none}
-.cue p{font-family:var(--display);font-size:clamp(1.8rem,7vw,3rem);color:var(--paper);text-shadow:0 .15rem 1rem rgba(0,0,0,.5);max-width:12ch;line-height:1.1}
+.cue-ball{font-size:clamp(7rem,32vw,11rem);line-height:1;filter:drop-shadow(0 0 1.5rem rgba(243,217,164,.6))}
+.cue p{font-family:var(--display);font-size:clamp(1.8rem,7vw,3rem);color:var(--paper);text-shadow:0 .15rem 1rem rgba(0,0,0,.5);max-width:14ch;line-height:1.1}
 .cue button{
   font:500 1.1rem var(--body);color:var(--plum);background:var(--gold);border:0;border-radius:3rem;
   padding:.95rem 2.2rem;cursor:pointer;box-shadow:0 .5rem 1.5rem rgba(0,0,0,.4);
@@ -105,7 +108,7 @@ const DETAILS = {
   to:        "Mum",
   companion: "Zoe",
   from:      "Dan and Kate",
-  note:      "Zoe is your plus one, so sorry Dad, you’re not on the guest list! We’ll go for an evening meal afterwards, and with three nights in Sheffield we’ll find plenty more to do closer to the time.",
+  note:      "Zoe has agreed to be your dancing partner. Sorry Dad, you were eliminated in the first round! We’ll go for an evening meal afterwards, so save a little energy for the foxtrot to the restaurant. With three nights in Sheffield there’s plenty more to twirl into, and we’ll plan it all closer to the time. We’re expecting nothing less than perfect tens!",
   show:      "Strictly Come Dancing: The Live Tour",
   date:      "Tuesday 26 January 2027",
   doors:     "2:30pm matinee",
@@ -132,7 +135,7 @@ const DETAILS = {
     </div>
     <div class="stub"><span id="tickets"></span><small>tickets</small></div>
   </div>
-  <p class="note" id="note"></p>
+  <div class="note" id="note"></div>
   <p class="sig" id="sig"></p>
 </main>
 
@@ -140,7 +143,8 @@ const DETAILS = {
   <div class="panel l"></div><div class="panel r"></div>
 </div>
 <div class="cue" id="cue">
-  <p>Something special is waiting 🪩</p>
+  <div class="cue-ball" aria-hidden="true">🪩</div>
+  <p>Your Christmas surprise is waiting</p>
   <button id="go" type="button">Open the curtains</button>
 </div>
 
@@ -154,13 +158,17 @@ const DETAILS = {
 <script>
 const $ = id => document.getElementById(id);
 const d = DETAILS;
-$("lede").textContent = "Dear " + d.to + ", pop on your dancing shoes. You and " + d.companion + " are off to the ballroom.";
+$("lede").textContent = "Pop on your dancing shoes - you’re off to the ballroom";
 $("show").textContent = d.show;
 $("date").textContent = d.date;
 $("doors").textContent = d.doors;
 $("venue").textContent = d.venue;
 $("tickets").textContent = d.tickets;
-$("note").textContent = d.note + " 🎶";
+d.note.replace(/([.!?])\s+/g, "$1|").split("|").forEach(function (t, i, a) {
+  const p = document.createElement("p");
+  p.textContent = i === a.length - 1 ? t + " 🎶" : t;
+  $("note").appendChild(p);
+});
 $("sig").textContent = "Love, " + d.from + " 💃🕺";
 if (!d.seats || d.seats.indexOf("delete") > -1) { $("seats").hidden = $("seatsLabel").hidden = true; }
 else $("seats").textContent = d.seats;
