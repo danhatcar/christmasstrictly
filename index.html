@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>A surprise for you</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1c0b1e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --plum:#1c0b1e; --velvet:#8e1b3a; --velvet-dark:#5c0f25;
+  --gold:#f3d9a4; --blush:#e9c6c0; --paper:#fbf3e4; --ink:#2a1430;
+  --display:"Abril Fatface","Didot","Bodoni 72",Georgia,serif;
+  --body:"Jost","Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{background:#1c0b1e;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{height:100%}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{
+  background:radial-gradient(ellipse at 50% 0%,#3a1440 0%,var(--plum) 65%);
+  color:var(--gold);font-family:var(--body);overflow-x:hidden;
+}
+/* ---------- stage (revealed content) ---------- */
+.stage{
+  min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:max(2.5rem,env(safe-area-inset-top)) 1.25rem max(2.5rem,env(safe-area-inset-bottom));
+  text-align:center;gap:1.75rem;
+}
+.stage h1{font-family:var(--display);font-weight:400;font-size:clamp(2.4rem,9vw,4.5rem);line-height:1.05;max-width:14ch;color:var(--paper)}
+.ball{font-size:4.5rem;line-height:1;margin-bottom:-.5rem;filter:drop-shadow(0 0 1.2rem rgba(243,217,164,.55))}
+.stage .lede{font-size:1.15rem;max-width:32ch;color:var(--blush);line-height:1.5}
+.ticket{
+  position:relative;width:min(100%,30rem);background:var(--paper);color:var(--ink);
+  border-radius:.9rem;text-align:left;display:grid;grid-template-columns:1fr auto;
+  box-shadow:0 1.5rem 3rem rgba(0,0,0,.45);
+}
+.ticket::before,.ticket::after{ /* punched notches */
+  content:"";position:absolute;right:6.4rem;width:1.4rem;height:1.4rem;border-radius:50%;background:var(--plum);
+}
+.ticket::before{top:-.7rem}.ticket::after{bottom:-.7rem}
+.main{padding:1.5rem 1.4rem 1.5rem 1.6rem;border-right:2px dashed #c9b89a}
+.main .show{font-family:var(--display);font-size:1.55rem;line-height:1.1;color:var(--velvet)}
+.main dl{margin-top:1.1rem;display:grid;grid-template-columns:auto 1fr;gap:.45rem 1rem;font-size:1rem}
+.main dt{color:#7a6a5a}
+.main dd{font-weight:500}
+.stub{
+  width:6.2rem;display:flex;align-items:center;justify-content:center;
+  font-family:var(--display);font-size:3.2rem;line-height:1;color:var(--velvet);flex-direction:column;
+}
+.stub small{font-family:var(--body);font-size:.85rem;color:#7a6a5a;margin-top:.3rem}
+.note{max-width:30ch;color:var(--blush);line-height:1.5;font-size:1rem}
+.sig{font-family:var(--display);font-size:1.5rem;color:var(--gold)}
+
+/* ---------- curtains (the reveal) ---------- */
+.curtains{position:fixed;inset:0;z-index:10;display:flex;pointer-events:none}
+.curtains.closed{pointer-events:auto}
+.panel{
+  flex:1;position:relative;transition:transform 2.4s cubic-bezier(.65,0,.25,1);
+  background:
+    repeating-linear-gradient(90deg,rgba(0,0,0,.38) 0,rgba(0,0,0,0) 2.2rem,rgba(255,255,255,.08) 3.4rem,rgba(0,0,0,0) 4.6rem),
+    linear-gradient(180deg,var(--velvet) 0%,var(--velvet-dark) 100%);
+  box-shadow:0 0 3rem rgba(0,0,0,.6);
+}
+.panel.l{transform-origin:left}.panel.r{transform-origin:right}
+.open .panel.l{transform:translateX(-102%)}
+.open .panel.r{transform:translateX(102%)}
+.cue{
+  position:fixed;z-index:11;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1.5rem;padding:1.5rem;text-align:center;transition:opacity .5s;
+}
+.open+.cue{opacity:0;pointer-events:none}
+.cue p{font-family:var(--display);font-size:clamp(1.8rem,7vw,3rem);color:var(--paper);text-shadow:0 .15rem 1rem rgba(0,0,0,.5);max-width:12ch;line-height:1.1}
+.cue button{
+  font:500 1.1rem var(--body);color:var(--plum);background:var(--gold);border:0;border-radius:3rem;
+  padding:.95rem 2.2rem;cursor:pointer;box-shadow:0 .5rem 1.5rem rgba(0,0,0,.4);
+}
+.cue button:hover{background:var(--paper)}
+.cue button:focus-visible{outline:3px solid var(--paper);outline-offset:4px}
+
+/* sparkle on reveal */
+.spark{position:fixed;z-index:5;width:.35rem;height:.35rem;border-radius:50%;background:var(--gold);opacity:0;pointer-events:none}
+.open ~ .spark{animation:tw 2.8s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.9;transform:scale(1.4)}}
+
+@media (max-width:30rem){
+  .ticket::before,.ticket::after{right:5.4rem}
+  .stub{width:5.2rem;font-size:2.6rem}
+  .main dl{grid-template-columns:1fr;gap:0}
+  .main dt{margin-top:.5rem;font-size:.85rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .panel{transition-duration:.01s}.open ~ .spark{animation:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ EDIT THESE DETAILS ============ -->
+<script>
+const DETAILS = {
+  to:        "Mum",
+  companion: "Zoe",
+  from:      "Dan and Kate",
+  note:      "Zoe is your plus one, so sorry Dad, you’re not on the guest list! We’ll go for an evening meal afterwards, and with three nights in Sheffield we’ll find plenty more to do closer to the time.",
+  show:      "Strictly Come Dancing: The Live Tour",
+  date:      "Tuesday 26 January 2027",
+  doors:     "2:30pm matinee",
+  venue:     "Utilita Arena, Sheffield",
+  seats:     "delete",
+  tickets:   "2"
+};
+</script>
+<!-- ============================================ -->
+
+<main class="stage">
+  <div class="ball" aria-hidden="true">🪩</div>
+  <h1>You’re going to see Strictly Live!</h1>
+  <p class="lede" id="lede"></p>
+  <div class="ticket" role="group" aria-label="Ticket details">
+    <div class="main">
+      <div class="show"><span id="show"></span> 💃🕺</div>
+      <dl>
+        <dt>Date</dt><dd id="date"></dd>
+        <dt>Time</dt><dd id="doors"></dd>
+        <dt>Venue</dt><dd id="venue"></dd>
+        <dt id="seatsLabel">Seats</dt><dd id="seats"></dd>
+      </dl>
+    </div>
+    <div class="stub"><span id="tickets"></span><small>tickets</small></div>
+  </div>
+  <p class="note" id="note"></p>
+  <p class="sig" id="sig"></p>
+</main>
+
+<div class="curtains closed" id="curtains" aria-hidden="true">
+  <div class="panel l"></div><div class="panel r"></div>
+</div>
+<div class="cue" id="cue">
+  <p>Something special is waiting 🪩</p>
+  <button id="go" type="button">Open the curtains</button>
+</div>
+
+<span class="spark" style="top:12%;left:14%;animation-delay:.2s"></span>
+<span class="spark" style="top:22%;left:82%;animation-delay:1.1s"></span>
+<span class="spark" style="top:68%;left:8%;animation-delay:.7s"></span>
+<span class="spark" style="top:78%;left:90%;animation-delay:1.6s"></span>
+<span class="spark" style="top:44%;left:94%;animation-delay:.4s"></span>
+<span class="spark" style="top:50%;left:4%;animation-delay:2s"></span>
+
+<script>
+const $ = id => document.getElementById(id);
+const d = DETAILS;
+$("lede").textContent = "Dear " + d.to + ", pop on your dancing shoes. You and " + d.companion + " are off to the ballroom.";
+$("show").textContent = d.show;
+$("date").textContent = d.date;
+$("doors").textContent = d.doors;
+$("venue").textContent = d.venue;
+$("tickets").textContent = d.tickets;
+$("note").textContent = d.note + " 🎶";
+$("sig").textContent = "Love, " + d.from + " 💃🕺";
+if (!d.seats || d.seats.indexOf("delete") > -1) { $("seats").hidden = $("seatsLabel").hidden = true; }
+else $("seats").textContent = d.seats;
+
+$("go").addEventListener("click", function () {
+  const c = $("curtains");
+  c.classList.add("open"); c.classList.remove("closed");
+  document.body.classList.add("revealed");
+  setTimeout(function(){ c.style.display = "none"; }, 2800);
+});
+</script>
+</body>
+</html>
